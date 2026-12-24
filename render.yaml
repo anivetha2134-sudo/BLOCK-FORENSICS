@@ -1,0 +1,43 @@
+services:
+  - type: web
+    name: blockforensics-ai
+    runtime: python
+    rootDir: ai-service
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    plan: free
+
+  - type: web
+    name: blockforensics-web
+    runtime: node
+    buildCommand: cd frontend && npm install --legacy-peer-deps && npm run build && cd ../backend && npm install --legacy-peer-deps
+    startCommand: cd backend && node src/server.js
+    plan: free
+    envVars:
+      - key: HOST
+        value: 0.0.0.0
+      - key: BF_STATIC_DIR
+        value: ../frontend/dist
+      - key: NODE_ENV
+        value: production
+      - key: COOKIE_SECURE
+        value: "true"
+      - key: NETWORK_NAME
+        value: sepolia
+      - key: CHAIN_ID
+        value: "11155111"
+      - key: AI_SERVICE_URL
+        fromService:
+          type: web
+          name: blockforensics-ai
+          property: hostport
+      - key: MONGO_URI
+        sync: false
+      - key: RPC_URL
+        sync: false
+      - key: PINATA_JWT
+        sync: false
+      - key: BF_MASTER_KEY
+        sync: false
+      - key: BF_JWT_SECRET
+        generateValue: true

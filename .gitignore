@@ -1,0 +1,22 @@
+# Dependencies & virtualenvs
+node_modules/
+ai-service/.venv/
+**/__pycache__/
+*.pyc
+.pytest_cache/
+
+# Environment & secrets (NEVER commit)
+.env
+**/.env
+*.key
+*.secret
+
+# Build & runtime outputs
+artifacts/
+cache/
+deployments/
+frontend/dist/
+desktop/dist/
+backend/data/
+backend/test-*.txt
+*.log
