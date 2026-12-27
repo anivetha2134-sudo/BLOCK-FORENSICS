@@ -47,7 +47,7 @@ module.exports = {
   aiServiceUrl: process.env.AI_SERVICE_URL || "http://127.0.0.1:8001",
   maxUploadBytes: Number(process.env.MAX_UPLOAD_MB || 100) * 1024 * 1024,
   corsOrigins: (process.env.CORS_ORIGINS || "http://localhost:5173,http://127.0.0.1:5173").split(","),
-  staticDir: process.env.BF_STATIC_DIR || "", // built frontend served by backend (Electron)
+  staticDir: process.env.BF_STATIC_DIR ? path.resolve(process.env.BF_STATIC_DIR) : "", // built frontend served by backend (Electron/Render)
   cookieSecure: process.env.COOKIE_SECURE === "true",
   sessionHours: Number(process.env.SESSION_HOURS || 8),
   nonceTtlSec: Number(process.env.NONCE_TTL_SEC || 300),
