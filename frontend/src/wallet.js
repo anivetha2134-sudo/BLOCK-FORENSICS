@@ -26,7 +26,37 @@ export async function signText(message) {
   return { address, signature };
 }
 
+export async function switchToSepolia() {
+  if (!hasMetaMask()) throw new Error("MetaMask is not installed in this browser.");
+  try {
+    await window.ethereum.request({
+      method: "wallet_switchEthereumChain",
+      params: [{ chainId: "0xaa36a7" }],
+    });
+  } catch (err) {
+    if (err.code === 4902) {
+      await window.ethereum.request({
+        method: "wallet_addEthereumChain",
+        params: [{
+          chainId: "0xaa36a7",
+          chainName: "Sepolia",
+          nativeCurrency: { name: "SepoliaETH", symbol: "ETH", decimals: 18 },
+          rpcUrls: ["https://rpc.sepolia.org"],
+          blockExplorerUrls: ["https://sepolia.etherscan.io"],
+        }],
+      });
+    } else {
+      throw err;
+    }
+  }
+  return connectWallet();
+}
+
 export async function deployWorkspaceContract(workspaceLabel) {
+  const current = await connectWallet();
+  if (current.chainId === 1) {
+    await switchToSepolia();
+  }
   const { signer, address, chainId } = await connectWallet();
   const workspaceId = ethersId(`${workspaceLabel}:${address}:${Date.now()}`);
   const factory = new ContractFactory(artifact.abi, artifact.bytecode, signer);

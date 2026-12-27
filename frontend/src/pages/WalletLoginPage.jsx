@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Wallet, PlusCircle, ShieldCheck } from "lucide-react";
 import { api } from "../api";
-import { connectWallet, signText, deployWorkspaceContract, hasMetaMask } from "../wallet";
+import { connectWallet, signText, deployWorkspaceContract, hasMetaMask, switchToSepolia } from "../wallet";
 import { PageHeader, ErrorBanner, SuccessBanner } from "../components/UI";
 
 export default function WalletLoginPage({ onLogin }) {
@@ -126,7 +126,28 @@ export default function WalletLoginPage({ onLogin }) {
             <button type="button" onClick={handleConnect} className="btn-secondary w-full" disabled={busy}>
               {wallet ? `Connected: ${wallet.slice(0, 8)}…${wallet.slice(-6)}` : "Connect MetaMask"}
             </button>
-            {chainId && <div className="text-xs text-slate-400">Active Chain ID: <span className="font-mono text-slate-200">{chainId}</span></div>}
+            {chainId && (
+              <div className="flex items-center justify-between text-xs text-slate-400">
+                <span>Active Chain ID: <span className="font-mono text-slate-200">{chainId}</span></span>
+                {chainId !== 11155111 && (
+                  <button
+                    type="button"
+                    disabled={busy}
+                    onClick={async () => {
+                      setError("");
+                      try {
+                        const info = await switchToSepolia();
+                        setWallet(info.address);
+                        setChainId(info.chainId);
+                      } catch (e) { setError(e.message); }
+                    }}
+                    className="text-cyan-400 hover:underline font-medium"
+                  >
+                    Switch to Sepolia
+                  </button>
+                )}
+              </div>
+            )}
           </div>
 
           {workspaces.length > 0 && (
