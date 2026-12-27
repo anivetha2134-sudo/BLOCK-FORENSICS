@@ -13,10 +13,12 @@ services:
   - type: web
     name: blockforensics-web
     runtime: node
-    buildCommand: cd frontend && npm install --legacy-peer-deps && npm run build && cd ../backend && npm install --legacy-peer-deps
+    buildCommand: cd frontend && npm install --include=dev --legacy-peer-deps && npm run build && cd ../backend && npm install --legacy-peer-deps
     startCommand: cd backend && node src/server.js
     plan: free
     envVars:
+      - key: NODE_VERSION
+        value: "22.12.0"
       - key: HOST
         value: 0.0.0.0
       - key: BF_STATIC_DIR
